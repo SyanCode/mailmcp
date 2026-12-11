@@ -44,6 +44,7 @@ function layout(meta: PageMeta, body: string): string {
 <meta property="og:description" content="${esc(meta.description)}">
 <meta property="og:url" content="${SITE_URL}${meta.path}">
 <meta name="twitter:card" content="summary">
+${meta.path === "/" ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "mailmcp", url: `${SITE_URL}/`, inLanguage: "fr" })}</script>` : ""}
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#222}footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #ccc;font-size:.9rem}footer a{margin-right:1rem}mark{background:#fff3b0}</style>
 </head>
 <body>
@@ -130,6 +131,24 @@ export function handlePublicPage(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
   if (req.method !== "GET" && req.method !== "HEAD") return false;
+  if (path === "/robots.txt") {
+    res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "X-Content-Type-Options": "nosniff" });
+    res.end(
+      req.method === "HEAD"
+        ? undefined
+        : `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /mcp\n\nSitemap: ${SITE_URL}/sitemap.xml\n`,
+    );
+    return true;
+  }
+  if (path === "/sitemap.xml") {
+    const urls = ["/", LEGAL_PATH, PRIVACY_PATH];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map((u) => `  <url><loc>${SITE_URL}${u}</loc></url>`)
+      .join("\n")}\n</urlset>\n`;
+    res.writeHead(200, { "Content-Type": "application/xml; charset=utf-8", "X-Content-Type-Options": "nosniff" });
+    res.end(req.method === "HEAD" ? undefined : xml);
+    return true;
+  }
   let html: string;
   if (path === LEGAL_PATH) html = legalNotice(env);
   else if (path === PRIVACY_PATH) html = privacy(env);
