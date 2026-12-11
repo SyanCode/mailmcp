@@ -19,14 +19,31 @@ export const PRIVACY_PATH = "/confidentialite";
 
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
-function layout(title: string, body: string): string {
+const SITE_URL = "https://mmcp.sxncorp.fr";
+
+interface PageMeta {
+  /** Full <title>, 50–60 characters, brand last. */
+  title: string;
+  /** Meta description, 120–160 characters. */
+  description: string;
+  path: string;
+}
+
+function layout(meta: PageMeta, body: string): string {
   return `<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)} – mmcp.sxncorp.fr</title>
-<meta name="description" content="${esc(title)} du service mailmcp (mmcp.sxncorp.fr).">
+<title>${esc(meta.title)}</title>
+<meta name="description" content="${esc(meta.description)}">
+<link rel="canonical" href="${SITE_URL}${meta.path === "/" ? "/" : meta.path}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="${esc(meta.title)}">
+<meta property="og:description" content="${esc(meta.description)}">
+<meta property="og:url" content="${SITE_URL}${meta.path}">
+<meta name="twitter:card" content="summary">
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#222}footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #ccc;font-size:.9rem}footer a{margin-right:1rem}mark{background:#fff3b0}</style>
 </head>
 <body>
@@ -43,15 +60,25 @@ ${body}
 
 function home(): string {
   return layout(
-    "mailmcp",
-    `<h1>mailmcp</h1>
+    {
+      title: "Serveur MCP pour messagerie auto-hébergée – mailmcp",
+      description:
+        "mailmcp relie une messagerie auto-hébergée (IMAP/SMTP) à un assistant IA via le protocole MCP. Service privé, accès par jeton d'authentification.",
+      path: "/",
+    },
+    `<h1>mailmcp : serveur MCP pour messagerie auto-hébergée</h1>
 <p>Serveur MCP (Model Context Protocol) reliant une messagerie auto-hébergée (IMAP/SMTP) à un assistant IA. Ce service est privé : l'accès au point d'entrée <code>/mcp</code> est réservé aux personnes disposant d'un jeton d'authentification, et l'interface d'administration n'est pas accessible publiquement par défaut.</p>`,
   );
 }
 
 function legalNotice(env: NodeJS.ProcessEnv): string {
   return layout(
-    "Mentions légales",
+    {
+      title: "Mentions légales et éditeur du service – mailmcp",
+      description:
+        "Mentions légales du service mailmcp (mmcp.sxncorp.fr) : éditeur, directeur de la publication, hébergeur et licence MIT du logiciel.",
+      path: LEGAL_PATH,
+    },
     `<h1>Mentions légales</h1>
 <h2>Éditeur du site</h2>
 <p>Site : mmcp.sxncorp.fr<br>
@@ -71,7 +98,12 @@ Immatriculation (SIRET / RCS / n° de TVA) : ${fact(env, "LEGAL_REGISTRATION", "
 
 function privacy(env: NodeJS.ProcessEnv): string {
   return layout(
-    "Politique de confidentialité",
+    {
+      title: "Politique de confidentialité et cookies – mailmcp",
+      description:
+        "Données traitées par mailmcp, cookie de session technique de l'administration, durée de conservation des journaux et exercice de vos droits RGPD.",
+      path: PRIVACY_PATH,
+    },
     `<h1>Politique de confidentialité</h1>
 <h2>Responsable du traitement</h2>
 <p>${fact(env, "LEGAL_PUBLISHER_NAME", "nom de l'éditeur / responsable du traitement")} — contact : ${fact(env, "LEGAL_CONTACT_EMAIL", "adresse e-mail de contact")}</p>
