@@ -152,7 +152,7 @@ export function handlePublicPage(
   let html: string;
   if (path === LEGAL_PATH) html = legalNotice(env);
   else if (path === PRIVACY_PATH) html = privacy(env);
-  else if (path === "/" && String(req.headers.accept ?? "").includes("text/html")) html = home();
+  else if (path === "/" && !String(req.headers.accept ?? "").includes("application/json")) html = home();
   else return false;
   res.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
