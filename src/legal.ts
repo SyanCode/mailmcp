@@ -68,7 +68,22 @@ function home(): string {
       path: "/",
     },
     `<h1>mailmcp : serveur MCP pour messagerie auto-hébergée</h1>
-<p>Serveur MCP (Model Context Protocol) reliant une messagerie auto-hébergée (IMAP/SMTP) à un assistant IA. Ce service est privé : l'accès au point d'entrée <code>/mcp</code> est réservé aux personnes disposant d'un jeton d'authentification, et l'interface d'administration n'est pas accessible publiquement par défaut.</p>`,
+<p>Serveur MCP (Model Context Protocol) reliant une messagerie auto-hébergée (IMAP/SMTP) à un assistant IA. Ce service est privé : l'accès au point d'entrée <code>/mcp</code> est réservé aux personnes disposant d'un jeton d'authentification, et l'interface d'administration n'est pas accessible publiquement par défaut.</p>
+<h2>Outils proposés à l'assistant</h2>
+<p>Chaque outil accepte un argument facultatif <code>account</code> pour choisir la boîte à utiliser.</p>
+<ul>
+<li><code>mail_list_accounts</code> : liste les boîtes avec leur adresse et leur description (à quoi sert chacune).</li>
+<li><code>mail_list_folders</code> : liste les dossiers avec le nombre de messages et de non lus.</li>
+<li><code>mail_search</code> : recherche par dossier, non lus, texte, expéditeur, objet ou date.</li>
+<li><code>mail_read</code> : lit un message à partir de son UID.</li>
+<li><code>mail_send</code> : envoie un message par SMTP.</li>
+</ul>
+<h2>Connexion depuis Claude</h2>
+<p>Le point d'entrée est <code>/mcp</code>, en HTTPS, avec l'en-tête <code>Authorization: Bearer</code> suivi du jeton. Claude Code se connecte avec la commande <code>claude mcp add --transport http</code> ; Claude Desktop passe par <code>mcp-remote</code>. Les connecteurs personnalisés de claude.ai, qui s'authentifient par OAuth, ne sont pas encore pris en charge.</p>
+<h2>Plusieurs boîtes, un seul serveur</h2>
+<p>Une instance gère plusieurs boîtes IMAP/SMTP, chacune avec sa description. Une interface d'administration permet d'ajouter une boîte avec son adresse, son mot de passe et une description : la connexion IMAP et SMTP est testée avant l'enregistrement, et les identifiants sont stockés chiffrés (AES-256-GCM). L'administration est locale par défaut ; l'accès depuis le domaine public exige le jeton et un code d'authentification TOTP.</p>
+<h2>Licence et code source</h2>
+<p>mailmcp est distribué sous licence MIT. Voir aussi les <a href="${LEGAL_PATH}">mentions légales</a> et la <a href="${PRIVACY_PATH}">politique de confidentialité</a>.</p>`,
   );
 }
 
