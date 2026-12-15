@@ -40,10 +40,13 @@ function layout(meta: PageMeta, body: string): string {
 <link rel="canonical" href="${SITE_URL}${meta.path === "/" ? "/" : meta.path}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="mailmcp">
 <meta property="og:title" content="${esc(meta.title)}">
 <meta property="og:description" content="${esc(meta.description)}">
 <meta property="og:url" content="${SITE_URL}${meta.path}">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="${esc(meta.title)}">
+<meta name="twitter:description" content="${esc(meta.description)}">
 ${meta.path === "/" ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: "mailmcp", url: `${SITE_URL}/`, inLanguage: "fr" })}</script>` : ""}
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#222}footer{margin-top:3rem;padding-top:1rem;border-top:1px solid #ccc;font-size:.9rem}footer a{margin-right:1rem}mark{background:#fff3b0}</style>
 </head>
