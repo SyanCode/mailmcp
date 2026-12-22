@@ -3,7 +3,8 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 /**
  * Public pages: landing page, legal notice and privacy policy.
  * Facts about the publisher are read from the environment; while they are missing, a visible
- * placeholder is shown ("[À COMPLÉTER : ...]"). Never invent them.
+ * placeholder is shown ("[À COMPLÉTER : ...]"). Never invent them. The facts of the project's own
+ * instance are below: they apply only to its domain, and the environment always wins.
  */
 
 const esc = (s: string): string =>
@@ -20,6 +21,23 @@ export const PRIVACY_PATH = "/confidentialite";
 const CSP = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 
 const SITE_URL = "https://mmcp.sxncorp.fr";
+
+const OWN_INSTANCE: NodeJS.ProcessEnv = {
+  LEGAL_PUBLISHER_NAME: "Syan HILAIRE--BENAMOR, micro-entrepreneur (SXN Web)",
+  LEGAL_PUBLISHER_ADDRESS: "Le Puy-Sainte-Réparade (13610), France",
+  LEGAL_CONTACT_EMAIL: "syan@sxnweb.fr",
+  LEGAL_PUBLICATION_DIRECTOR: "Syan HILAIRE--BENAMOR",
+  LEGAL_REGISTRATION: "SIRET 944 208 271 00014, TVA non applicable (article 293 B du CGI)",
+  LEGAL_HOST: "Syan HILAIRE--BENAMOR, sur son propre serveur (auto-hébergement), Le Puy-Sainte-Réparade (13610), France, syan@sxnweb.fr",
+  LEGAL_LOG_RETENTION: "14 jours",
+};
+
+/** The environment, completed with the project's own facts when the request is for its domain. */
+function legalFacts(env: NodeJS.ProcessEnv, host: string | undefined): NodeJS.ProcessEnv {
+  if ((host ?? "").toLowerCase().split(":")[0] !== new URL(SITE_URL).hostname) return env;
+  const set = Object.fromEntries(Object.keys(OWN_INSTANCE).filter((k) => env[k]?.trim()).map((k) => [k, env[k]]));
+  return { ...OWN_INSTANCE, ...set };
+}
 
 interface PageMeta {
   /** Full <title>, 50–60 characters, brand last. */
@@ -168,8 +186,8 @@ export function handlePublicPage(
     return true;
   }
   let html: string;
-  if (path === LEGAL_PATH) html = legalNotice(env);
-  else if (path === PRIVACY_PATH) html = privacy(env);
+  if (path === LEGAL_PATH) html = legalNotice(legalFacts(env, req.headers.host));
+  else if (path === PRIVACY_PATH) html = privacy(legalFacts(env, req.headers.host));
   else if (path === "/" && !String(req.headers.accept ?? "").includes("application/json")) html = home();
   else return false;
   res.writeHead(200, {
